@@ -5,6 +5,7 @@ import java.io.IOException;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
 import com.carpentersblocks.tileentity.TEBase;
@@ -33,9 +34,14 @@ public class PacketEnrichPlant extends TilePacket {
         World world = entityPlayer.worldObj;
         hexColor = bbis.readInt();
 
-        TEBase TE = (TEBase) world.getTileEntity(x, y, z);
+        ItemStack itemStack = entityPlayer.getHeldItem();
+        if (itemStack == null || itemStack.getItem() != Items.dye || itemStack.getItemDamage() != 15) return;
+        if (!canInteract(entityPlayer, 1)) return;
 
-        if (TE != null) {
+        TileEntity tile = world.getTileEntity(x, y, z);
+
+        if (tile instanceof TEBase) {
+            TEBase TE = (TEBase) tile;
             if (hexColor != 16777215 && !TE.hasAttribute(TE.ATTR_FERTILIZER)) {
                 TE.addAttribute(TE.ATTR_FERTILIZER, new ItemStack(Items.dye, 1, 15));
                 EntityLivingUtil.decrementCurrentSlot(entityPlayer);
