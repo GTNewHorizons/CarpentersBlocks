@@ -203,7 +203,7 @@ public class BlockCarpentersFlowerPot extends BlockCoverable {
                 if (itemStack != null && itemStack.getItem().equals(Items.dye) && itemStack.getItemDamage() == 15) {
                     if (!TE.hasAttribute(TE.ATTR_FERTILIZER) && FlowerPotProperties.isPlantColorable(TE)) {
                         PacketHandler.sendPacketToServer(
-                                new PacketEnrichPlant(x, y, z, FlowerPotProperties.getPlantColor(TE)));
+                                new PacketEnrichPlant(x, y, z, side, FlowerPotProperties.getPlantColor(TE)));
                         return true;
                     }
                 }
