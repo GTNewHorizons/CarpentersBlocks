@@ -701,15 +701,17 @@ public abstract class BlockHandlerBase implements ISimpleBlockRenderingHandler, 
      * @return a integer with hex for 0xrrggbb
      */
     public int getBlockColor(Block block, int metadata, int x, int y, int z, int side, IIcon icon) {
+        int color;
         if (block.hasTileEntity(metadata)) {
-            block = Blocks.dirt;
+            // colorMultiplier would find this block's TEBase at x, y, z instead of the cover's own tile entity
+            color = block.getRenderColor(metadata);
+        } else {
+            TE.setMetadata(metadata);
+            color = OptifineHandler.enableOptifineIntegration
+                    ? OptifineHandler.getColorMultiplier(block, renderBlocks.blockAccess, x, y, z)
+                    : block.colorMultiplier(renderBlocks.blockAccess, x, y, z);
+            TE.restoreMetadata();
         }
-
-        TE.setMetadata(metadata);
-        int color = OptifineHandler.enableOptifineIntegration
-                ? OptifineHandler.getColorMultiplier(block, renderBlocks.blockAccess, x, y, z)
-                : block.colorMultiplier(renderBlocks.blockAccess, x, y, z);
-        TE.restoreMetadata();
 
         if (block.equals(Blocks.grass) && !isPositiveFace(side) && !icon.equals(BlockGrass.getIconSideOverlay())) {
             color = 16777215;
